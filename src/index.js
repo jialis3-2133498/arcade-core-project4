@@ -169,3 +169,11 @@ export function moveWithScore(board, direction) {
       throw new RangeError("Invalid Direction");
   }
 }
+
+export {
+  createEmptyBoard,
+  isValidShot,
+  updateBoard,
+  createRandomBoard,
+  isGameComplete
+} from './battleship.js';
