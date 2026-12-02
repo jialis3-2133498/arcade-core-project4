@@ -2,6 +2,28 @@
 
 All notable changes to this package will be documented in this file.
 
+## [0.2.0] - 2026-12-01
+
+### Added
+
+- Added `createEmptyBoard()` to create an empty 10x10 Battleship board.
+- Added `isValidShot(board, x, y)` to validate shot coordinates and prevent repeated shots.
+- Added `updateBoard(board, x, y)` to record shots and return a new board without modifying the original board.
+- Added `createRandomBoard(random)` to randomly place five ships within the board boundaries without overlapping.
+- Added `isGameComplete(board)` to determine whether all ship cells have been hit.
+- Added 27 unit tests for the Battleship core game logic.
+
+### Documentation
+
+- Updated README to include Battleship usage examples and API documentation.
+- Documented the Battleship board structure, coordinate system, ship lengths, and function behavior.
+- Updated testing information to cover both 2048 and Battleship.
+
+### Notes
+
+- Preserved backward compatibility with all existing 2048 functions.
+- All 58 unit tests passed, including 31 tests for 2048 and 27 tests for Battleship.
+
 ## [0.1.2] - 2026-11-07
 
 ### Documentation
