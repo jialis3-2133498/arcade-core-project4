@@ -1,6 +1,24 @@
+type ShipName = 'carrier' | 'battleship' | 'cruiser' | 'submarine' | 'destroyer';
+type Cell = {
+	shipName: ShipName | null,
+	fired: boolean
+};
+type BattleshipBoard = Cell[][];
+type ShipInfo = {
+	name: ShipName,
+	length: number
+};
+type Position = {
+	x: number,
+	y: number,
+	horizontal: boolean
+}
+
+
+
 const BOARD_SIZE = 10;
 
-const SHIPS = [
+const SHIPS: ShipInfo[] = [
 	{ name: 'carrier', length: 5 },
 	{ name: 'battleship', length: 4 },
 	{ name: 'cruiser', length: 3 },
@@ -8,7 +26,19 @@ const SHIPS = [
 	{ name: 'destroyer', length: 2 }
 ];
 
-export function createEmptyBoard() {
+function getCell(
+	board: BattleshipBoard,
+	x: number,
+	y: number
+): Cell {
+	const cell = board[y]?.[x];
+	if (cell === undefined) {
+		throw new Error('Invalid board coordinates');
+	}
+	return cell;
+}
+
+export function createEmptyBoard(): BattleshipBoard {
 	const board = Array.from({ length: BOARD_SIZE }, () => {
 		return Array.from({ length: BOARD_SIZE }, () => ({
 			shipName: null,
@@ -18,10 +48,11 @@ export function createEmptyBoard() {
 	return board;
 }
 
-export function isValidShot(board, x, y) {
+export function isValidShot(
+	board: BattleshipBoard, x: number, y: number): boolean {
 	if (Number.isInteger(x) && Number.isInteger(y)) {
 		if (0 <= x && x < BOARD_SIZE && 0 <= y && y < BOARD_SIZE) {
-			if (board[y][x].fired) {
+			if (getCell(board, x, y).fired) {
 				return false;
 			} else {
 				return true;
@@ -34,30 +65,34 @@ export function isValidShot(board, x, y) {
 	}
 }
 
-export function updateBoard(board, x, y) {
+export function updateBoard(
+	board: BattleshipBoard, x: number, y: number): BattleshipBoard {
 	if (!isValidShot(board, x, y)) {
 		throw new Error('This is not a valid shot');
 	}
-	const newBoard = [];
+	const newBoard: BattleshipBoard = [];
 	for (let rowIndex = 0; rowIndex < BOARD_SIZE; rowIndex++) {
-		newBoard[rowIndex] = [];
+		const newRow: Cell[] = [];
 		for (let colIndex = 0; colIndex < BOARD_SIZE; colIndex++) {
 			const newCell = {
-				shipName: board[rowIndex][colIndex].shipName,
-				fired: board[rowIndex][colIndex].fired
+				shipName: getCell(board, colIndex, rowIndex).shipName,
+				fired: getCell(board, colIndex, rowIndex).fired
 			};
-			newBoard[rowIndex][colIndex] = newCell;
+			newRow.push(newCell);
 		}
+		newBoard.push(newRow);
 	}
-	newBoard[y][x].fired = true;
+	getCell(newBoard, x, y).fired = true;
 	return newBoard;
 }
 
-function canPlaceShip(board, x, y, length, horizontal) {
+function canPlaceShip(
+	board: BattleshipBoard, x: number, y: number,
+	length: number, horizontal: boolean): boolean {
 	if (horizontal) {
 		if (x + length <= BOARD_SIZE) {
 			for (let i = 0; i < length; i++) {
-				if (board[y][x + i].shipName !== null) {
+				if (getCell(board, x+i, y).shipName !== null) {
 					return false;
 				}
 			}
@@ -68,7 +103,7 @@ function canPlaceShip(board, x, y, length, horizontal) {
 	} else {
 		if (y + length <= BOARD_SIZE) {
 			for (let j = 0; j < length; j++) {
-				if (board[y + j][x].shipName !== null) {
+				if (getCell(board, x, y+j).shipName !== null) {
 					return false;
 				}
 			}
@@ -79,19 +114,21 @@ function canPlaceShip(board, x, y, length, horizontal) {
 	}
 }
 
-function placeShip(board, x, y, shipInfo, horizontal) {
+function placeShip(
+	board: BattleshipBoard, x: number, y: number,
+	shipInfo: ShipInfo, horizontal: boolean): void {
 	if (horizontal) {
 		for (let i = 0; i < shipInfo.length; i++) {
-			board[y][x + i].shipName = shipInfo.name;
+			getCell(board, x+i, y).shipName = shipInfo.name;
 		}
 	} else {
 		for (let j = 0; j < shipInfo.length; j++) {
-			board[y + j][x].shipName = shipInfo.name;
+			getCell(board, x, y+j).shipName = shipInfo.name;
 		}
 	}
 }
 
-function getValidPositions(board, length) {
+function getValidPositions(board: BattleshipBoard, length: number): Position[] {
 	const validPositions = [];
 
 	for (let y = 0; y < BOARD_SIZE; y++) {
@@ -117,11 +154,10 @@ function getValidPositions(board, length) {
 	return validPositions;
 }
 
-export function createRandomBoard(random = Math.random) {
+export function createRandomBoard(random = Math.random): BattleshipBoard {
 	const board = createEmptyBoard();
 
-	for (let i = 0; i < SHIPS.length; i++) {
-		const shipInfo = SHIPS[i];
+	for (const shipInfo of SHIPS) {
 		const validPositions = getValidPositions(board, shipInfo.length);
 
 		if (validPositions.length === 0) {
@@ -129,21 +165,24 @@ export function createRandomBoard(random = Math.random) {
 		}
 
 		const randomIndex = Math.floor(random() * validPositions.length);
-		const x = validPositions[randomIndex].x;
-		const y = validPositions[randomIndex].y;
-		const horizontal = validPositions[randomIndex].horizontal;
+		const selectedPosition = validPositions[randomIndex];
+
+		if (selectedPosition === undefined) {
+			throw new Error('Invalid random index');
+		}
+		const x = selectedPosition.x;
+		const y = selectedPosition.y;
+		const horizontal = selectedPosition.horizontal;
 		placeShip(board, x, y, shipInfo, horizontal);
 	}
 	return board;
 }
 
-export function isGameComplete(board) {
+export function isGameComplete(board: BattleshipBoard): boolean {
 	for (let rowIndex = 0; rowIndex < BOARD_SIZE; rowIndex++) {
 		for (let colIndex = 0; colIndex < BOARD_SIZE; colIndex++) {
-			if (
-				board[rowIndex][colIndex].shipName !== null &&
-				!board[rowIndex][colIndex].fired
-			) {
+			const cell = getCell(board, colIndex, rowIndex);
+			if (cell.shipName !== null && !cell.fired) {
 				return false;
 			}
 		}

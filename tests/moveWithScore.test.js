@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { move, moveWithScore } from '../src/index.js';
+import { move, moveWithScore } from '../dist/index.js';
 
 test('moveWithScore calculates score when moving left', () => {
 	const board = [

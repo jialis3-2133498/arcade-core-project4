@@ -4,7 +4,7 @@ import {
 	createEmptyBoard,
 	createRandomBoard,
 	isGameComplete
-} from '../src/index.js';
+} from '../dist/index.js';
 
 test('isGameComplete returns true for an empty board', () => {
 	const board = createEmptyBoard();

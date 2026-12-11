@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createEmptyBoard, updateBoard } from '../src/index.js';
+import { createEmptyBoard, updateBoard } from '../dist/index.js';
 
 test('updateBoard records a hit when a ship is present', () => {
 	const board = createEmptyBoard();
