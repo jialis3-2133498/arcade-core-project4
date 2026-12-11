@@ -1,16 +1,21 @@
 # @jialisheng/arcade-core
 
-A lightweight JavaScript package that provides the core game logic for the 2048 and Battleship.
+A lightweight TypeScript package that provides the core game logic for 2048, Battleship, and The Mind.
 
 ## Description
 
-This package provides the core game logic for two games: 2048 and Battleship.
+This package provides the core game logic for three games: 2048, Battleship, and The Mind.
 
-For the 2048, this package exports five functions: `move()`, `spawn()`, `canMove()`, `hasMoves()`, and `moveWithScore()`. These functions handle tile movement, merging, random tile generation, move validation, and score calculation.
+For 2048, this package exports five functions: `move()`, `spawn()`, `canMove()`, `hasMoves()`, and `moveWithScore()`. These functions handle tile movement, merging, random tile generation, move validation, and score calculation.
 
 For Battleship, this package exports five functions: `createEmptyBoard()`, `isValidShot(board, x, y)`, `updateBoard(board, x, y)`, `createRandomBoard(random)`, and `isGameComplete(board)`. These functions handle board generation, random ship placement, shot validation, board updates, and game completion detection.
 
-The package is independent of UI frameworks and can run in a Node.js environment.
+For The Mind, this package exports four functions: `dealLevel()`, `playCard()`, `isLevelComplete()`, and `isGameOver()`. These functions handle random card distribution, card plays, life deduction, card discarding, level completion, and game completion detection.
+
+The package also provides shared TypeScript definitions for The Mind's game state, player information, and WebSocket message protocol.
+
+The package is independent of UI frameworks and can be used in both browser and Node.js environments. It is written in TypeScript and distributed as JavaScript with TypeScript declaration files (`.d.ts`).
+
 
 ## Installation
 
@@ -83,6 +88,46 @@ Each cell contains two properties: `shipName` and `fired`.
 Coordinates are zero-based, where `x` represents the column
 index and `y` represents the row index. A cell is accessed
 using `board[y][x]`.
+
+### The Mind
+
+```javascript
+import {
+    dealLevel,
+    playCard,
+    isLevelComplete,
+    isGameOver
+} from "@jialisheng/arcade-core";
+
+const hands = dealLevel(2, 2, () => 0);
+
+console.log(hands);
+```
+
+Expected output:
+
+```javascript
+[
+    [1, 2],
+    [3, 4]
+]
+```
+
+The Mind is a cooperative card game for 2 to 4 players.
+Players play cards in ascending order without a fixed turn order.
+
+Each player receives a number of cards equal to the current level.
+An incorrect play costs the team one life and discards all remaining
+cards lower than the played card.
+
+The team starts with a number of lives equal to the number of players.
+The game contains five levels. The team wins by completing the final
+level with at least one remaining life and loses when all lives are exhausted.
+
+The package provides the core game rules, while the backend is responsible
+for room management, level transitions, authentication, WebSocket
+communication, and game state synchronization.
+
 
 ## API Reference
 ### 2048
@@ -251,16 +296,202 @@ no unhit ship cells.
 
 Unfired cells without ships do not prevent game completion.
 
+---
+
+### The Mind
+
+#### `dealLevel(level, playerCount, random)`
+
+Randomly distributes cards to all players for the specified level.
+
+**Parameters:**
+
+- `level`: An integer between 1 and 5.
+- `playerCount`: An integer between 2 and 4.
+- `random`: An optional random function that defaults to `Math.random`.
+  It must return a number between 0 (inclusive) and 1 (exclusive).
+
+**Returns:**
+
+A two-dimensional array containing each player's hand.
+
+Each player receives a number of cards equal to the current level.
+All cards are unique within the level, have integer values between
+1 and 100, and are sorted in ascending order within each hand.
+
+The function throws an error if the level or player count is invalid.
+
+#### `playCard(state, playerId)`
+
+Plays the lowest card from the specified player's hand.
+
+**Parameters:**
+
+- `state`: The current server-side game state.
+- `playerId`: The unique identifier of the player playing a card.
+
+**Returns:**
+
+A new game state containing the updated hands, remaining lives,
+and played card pile.
+
+If another player holds a card lower than the played card:
+
+- The team loses one life.
+- All remaining cards lower than the played card are discarded.
+- The played card is added to the pile.
+
+Only one life is deducted per incorrect play, regardless of how many
+cards are discarded.
+
+The original game state is not modified.
+
+The function throws an error if the game is not in progress,
+the game is over, the player does not exist, or the player has no cards.
+
+#### `isLevelComplete(state)`
+
+Checks whether all players have completed the current level.
+
+It returns `true` when the game is in the `playing` state,
+hand records exist, and all recorded player hands are empty.
+
+Otherwise, it returns `false`.
+
+#### `isGameOver(state)`
+
+Checks whether the game has ended.
+
+It returns `true` if:
+
+- The game is already marked as `finished`.
+- The game is in progress and the team has no remaining lives.
+- The team has completed the final level.
+
+Otherwise, it returns `false`.
+
+This function does not modify the game status or result.
+Level transitions and final game state updates are handled by the backend.
+
+#### `MAX_LEVEL`
+
+An exported constant representing the maximum number of levels.
+
+The current value is `5`.
+
+## Shared TypeScript Types
+
+The package exports shared TypeScript types for The Mind.
+Both the frontend and backend can import these types from the same package
+instead of maintaining separate type definitions.
+
+```typescript
+import type {
+    GameStatus,
+    GameResult,
+    Player,
+    GameState,
+    ClientPlayer,
+    ClientGameState,
+    ClientMessage,
+    ServerMessage
+} from "@jialisheng/arcade-core";
+```
+
+| Type | Description |
+| --- | --- |
+| `GameStatus` | Represents the current game status. |
+| `GameResult` | Represents the final game result. |
+| `Player` | Represents player identity and connection status. |
+| `GameState` | Represents the complete server-side game state. |
+| `ClientPlayer` | Represents player information and remaining card count. |
+| `ClientGameState` | Represents a personalized game state for a client. |
+| `ClientMessage` | Defines messages sent from the client to the server. |
+| `ServerMessage` | Defines messages sent from the server to the client. |
+
+### Game State Privacy
+
+The server-side `GameState` contains the hands of all players.
+
+The `ClientGameState` contains only the receiving player's own hand
+and the remaining card counts of other players.
+
+The backend is responsible for constructing personalized client states
+before sending them to clients.
+
+### WebSocket Message Protocol
+
+The WebSocket message protocol is defined using TypeScript discriminated
+unions. Each message contains a `type` property that identifies its structure.
+
+#### Client Messages
+
+| Message Type | Properties | Description |
+| --- | --- | --- |
+| `authenticate` | `ticket` | Requests WebSocket authentication. |
+| `join_room` | `roomId` | Requests connection to a game room. |
+| `start_game` | `roomId` | Requests to start a game. |
+| `play_card` | `roomId`, `level`, `card` | Requests to play a card. |
+| `leave_room` | `roomId` | Requests to leave a game room. |
+
+#### Server Messages
+
+| Message Type | Properties | Description |
+| --- | --- | --- |
+| `authenticated` | `playerId` | Confirms successful authentication. |
+| `room_state` | `state` | Provides a personalized client game state. |
+| `error` | `code`, `message` | Reports an error to the client. |
+
+These shared types provide a compile-time contract between the frontend
+and backend. Runtime message validation and game state synchronization
+are handled by the backend.
+
+
+## Development and Build
+
+Install the development dependencies:
+
+```bash
+npm ci
+```
+
+Run TypeScript type checking without generating output files:
+
+```bash
+npm run typecheck
+```
+
+Compile the TypeScript source code:
+
+```bash
+npm run build
+```
+
+The TypeScript source files are located in the `src/` directory.
+The compiled JavaScript files and TypeScript declaration files
+are generated in the `dist/` directory.
+
+TypeScript strict mode is enabled.
+
 ## Testing
 
-Run the unit tests using Node.js:
+Run the unit tests using the Node.js native test runner:
 
 ```bash
 npm test
 ```
 
-The package contains 58 unit tests, including 31 tests
-for 2048 and 27 tests for Battleship.
+The test command automatically compiles the TypeScript source code
+before running the unit tests against the compiled JavaScript files.
+
+The package contains 85 unit tests:
+
+| Game | Number of Tests |
+| --- | ---: |
+| 2048 | 31 |
+| Battleship | 27 |
+| The Mind | 27 |
+| Total | 85 |
 
 The 2048 unit tests cover directional movement, tile merging,
 move validation, random tile generation, score calculation,
@@ -270,28 +501,40 @@ The Battleship unit tests cover board generation, shot validation,
 board updates, ship placement, ship lengths, ship orientation,
 ship continuity, and game completion detection.
 
-The tests also verify that board update operations do not modify
-the original board.
+The Mind unit tests cover card distribution, card uniqueness,
+card ordering, input validation, deterministic random functions,
+correct and incorrect card plays, life deduction, card discarding,
+level completion, and game completion.
+
+The tests also verify that game state and board update operations
+do not modify the original state.
 
 ## Version Information
 
-The package is published on npm as 
+The package is published on npm as
 [@jialisheng/arcade-core](https://www.npmjs.com/package/@jialisheng/arcade-core).
 
-Version `0.2.0` introduces the Battleship core game logic 
-while maintaining compatibility with the existing 2048 functions.
+Version `0.3.0` introduces The Mind core game logic, migrates the
+package from JavaScript to TypeScript, and provides shared TypeScript
+definitions for frontend and backend communication.
+
+The existing 2048 and Battleship functions remain available.
 
 See [CHANGELOG.md](CHANGELOG.md) for version history.
 
-## Related Project
 
-This package is used by 
-[Jiali Sheng's Arcade](https://github.com/jialis3-2133498/cs5610-project2-arcade),
-a SvelteKit application featuring 2048, a mini crossword puzzle,
-and Battleship.
+## Related Projects
 
-The package provides shared game logic for both the frontend
-application and the Battleship backend API.
+This package provides shared game logic and TypeScript definitions
+for the following CS5610 Project 4 repositories:
+
+- [Arcade Frontend](https://github.com/jialis3-2133498/arcade-project4)
+- [Arcade Backend API](https://github.com/jialis3-2133498/arcade-api-project4)
+- [Arcade Core](https://github.com/jialis3-2133498/arcade-core-project4)
+
+The arcade application features 2048, a mini crossword puzzle,
+Battleship, and The Mind.
+
 
 ## Author
 

@@ -2,6 +2,45 @@
 
 All notable changes to this package will be documented in this file.
 
+## [0.3.0] - 2026-12-11
+
+### Added
+
+- Added `dealLevel(level, playerCount, random)` to distribute unique cards to players based on the current level.
+- Added `playCard(state, playerId)` to handle card plays, life deduction, and card discarding without modifying the original game state.
+- Added `isLevelComplete(state)` to determine whether all players have completed the current level.
+- Added `isGameOver(state)` to determine whether the game has ended.
+- Added the exported `MAX_LEVEL` constant to define the maximum number of levels.
+- Added shared TypeScript definitions for game states, player information, and personalized client states.
+- Added shared WebSocket message types using TypeScript discriminated unions.
+- Added 27 unit tests for The Mind core game logic.
+
+### Changed
+
+- Migrated the existing 2048 and Battleship game logic from JavaScript to TypeScript.
+- Enabled strict TypeScript type checking.
+- Added explicit parameter types, return types, and runtime checks for potentially undefined array elements.
+- Configured the TypeScript build pipeline to generate JavaScript and declaration files in the `dist/` directory.
+- Updated npm package entry points to support TypeScript declarations.
+- Added build, type-checking, and prepack scripts.
+- Updated existing unit tests to import the compiled JavaScript files.
+
+### Documentation
+
+- Updated README to include The Mind usage examples and API documentation.
+- Documented shared TypeScript types and the WebSocket message protocol.
+- Documented the separation between server-side and client-side game states.
+- Added TypeScript development and build instructions.
+- Updated testing information to cover all three games.
+
+### Notes
+
+- Preserved existing 2048 and Battleship functionality covered by regression tests.
+- All 85 unit tests passed, including 31 tests for 2048, 27 tests for Battleship, and 27 tests for The Mind.
+- TypeScript strict type checking and compilation passed without errors.
+- WebSocket communication, room management, and game state synchronization are handled separately by the backend.
+
+
 ## [0.2.0] - 2026-12-01
 
 ### Added

@@ -1,7 +1,7 @@
 {
   "name": "@jialisheng/arcade-core",
-  "version": "0.2.0",
-  "description": "Core game logic for 2048 and Battleship",
+  "version": "0.3.0",
+  "description": "Core game logic for 2048, Battleship, and The Mind with shared TypeScript types",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -20,8 +20,10 @@
   "keywords": [
     "2048",
     "battleship",
+    "the-mind",
     "game",
-    "arcade"
+    "arcade",
+    "typescript"
   ],
   "license": "ISC",
   "files": [
