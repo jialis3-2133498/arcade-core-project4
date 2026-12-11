@@ -212,3 +212,22 @@ export {
 	createRandomBoard,
 	isGameComplete
 } from './battleship.js';
+
+export {
+	MAX_LEVEL,
+	dealLevel,
+	playCard,
+	isLevelComplete,
+	isGameOver
+} from './theMind.js';
+
+export type {
+	GameStatus,
+	GameResult,
+	Player,
+	GameState,
+	ClientGameState,
+	ClientPlayer,
+	ClientMessage,
+	ServerMessage
+} from './theMindTypes.js'
