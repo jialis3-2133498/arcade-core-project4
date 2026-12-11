@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRandomBoard } from '../src/index.js';
+import { createRandomBoard } from '../dist/index.js';
 
 test('createRandomBoard returns a 10x10 board', () => {
 	const board = createRandomBoard();

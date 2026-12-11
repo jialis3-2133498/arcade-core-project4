@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createEmptyBoard } from '../src/index.js';
+import { createEmptyBoard } from '../dist/index.js';
 
 test('createEmptyBoard returns a 10x10 board', () => {
 	const board = createEmptyBoard();

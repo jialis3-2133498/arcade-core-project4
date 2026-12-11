@@ -3,10 +3,19 @@
   "version": "0.2.0",
   "description": "Core game logic for 2048 and Battleship",
   "type": "module",
-  "main": "./src/index.js",
-  "exports": "./src/index.js",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
-    "test": "node --test"
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test",
+    "prepack": "npm run build"
   },
   "keywords": [
     "2048",
@@ -16,7 +25,11 @@
   ],
   "license": "ISC",
   "files": [
-    "src/",
+    "dist/",
     "CHANGELOG.md"
-  ]
+  ],
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.0.2"
+  }
 }

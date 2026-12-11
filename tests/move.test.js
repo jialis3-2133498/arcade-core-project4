@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hasMoves, move } from '../src/index.js';
-import { canMove } from '../src/index.js';
-import { spawn } from '../src/index.js';
+import { hasMoves, move } from '../dist/index.js';
+import { canMove } from '../dist/index.js';
+import { spawn } from '../dist/index.js';
 
 test('Move left merges equal tiles', () => {
 	const board = [

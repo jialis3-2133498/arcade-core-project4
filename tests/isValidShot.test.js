@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createEmptyBoard, isValidShot } from '../src/index.js';
+import { createEmptyBoard, isValidShot } from '../dist/index.js';
 
 test('isValidShot returns true for valid coordinates', () => {
 	const board = createEmptyBoard();
