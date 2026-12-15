@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isLevelComplete } from '../dist/index.js';
+import { isLevelComplete } from '../src/index.js';
+import type { GameState } from '../src/index.js';
 
-function createTestState() {
+function createTestState(): GameState {
     return {
         roomId: 'room1',
         creatorId: 'p1',

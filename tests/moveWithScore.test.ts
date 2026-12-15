@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { move, moveWithScore } from '../dist/index.js';
+import { move, moveWithScore } from '../src/index.js';
+import type { Direction } from '../src/index.js';
 
 test('moveWithScore calculates score when moving left', () => {
 	const board = [
@@ -105,7 +106,7 @@ test('moveWithScore and move should return the same board in all directions', ()
 		[2, 2, 4, 4],
 		[0, 8, 8, 0]
 	];
-	const directions = ['left', 'right', 'up', 'down'];
+	const directions: Direction[] = ['left', 'right', 'up', 'down'];
 	for (const direction of directions) {
 		const boardUsedMove = move(board, direction);
 		const boardUsedMoveWithScore = moveWithScore(board, direction);
@@ -158,6 +159,8 @@ test('moveWithScore throws an error when the direction is invalid', () => {
 		[0, 0, 0, 0],
 		[0, 0, 0, 0]
 	];
+
+	// @ts-expect-error: Intentionally testing an invalid direction
 	assert.throws(() => moveWithScore(board, 'diagonal'), RangeError);
 });
 

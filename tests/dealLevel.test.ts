@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dealLevel } from '../dist/index.js';
+import { dealLevel } from '../src/index.js';
 
 test('dealLevel deals one card to each player at level 1', () => {
     const hands = dealLevel(1, 2);
@@ -29,6 +29,8 @@ test('dealLevel rejects invalid levels', () => {
     assert.throws(() => dealLevel(0, 2));
     assert.throws(() => dealLevel(6, 2));
     assert.throws(() => dealLevel(1.5, 2));
+
+    // @ts-expect-error: Intentionally testing a non-numeric level
     assert.throws(() => dealLevel('3', 2));
 });
 
@@ -36,6 +38,8 @@ test('dealLevel rejects invalid player number', () => {
     assert.throws(() => dealLevel(1, 1));
     assert.throws(() => dealLevel(1, 5));
     assert.throws(() => dealLevel(1, 2.5));
+
+    // @ts-expect-error: Intentionally testing a non-numeric player count
     assert.throws(() => dealLevel(1, '2'));
 });
 
