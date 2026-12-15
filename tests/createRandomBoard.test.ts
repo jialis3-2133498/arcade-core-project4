@@ -1,22 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRandomBoard } from '../dist/index.js';
+import { createRandomBoard } from '../src/index.js';
+
+type Position = {
+    x: number;
+    y: number;
+};
 
 test('createRandomBoard returns a 10x10 board', () => {
 	const board = createRandomBoard();
 
 	assert.equal(board.length, 10);
-	for (let y = 0; y < 10; y++) {
-		assert.equal(board[y].length, 10);
+	for (const row of board) {
+		assert.equal(row.length, 10);
 	}
 });
 
 test('createRandomBoard initializes all cells with fired false', () => {
 	const board = createRandomBoard();
 
-	for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
-		for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
-			assert.equal(board[rowIndex][colIndex].fired, false);
+	for (const row of board) {
+		for (const cell of row) {
+			assert.equal(cell.fired, false);
 		}
 	}
 });
@@ -25,9 +30,9 @@ test('createRandomBoard contains exactly 17 occupied cells', () => {
 	const board = createRandomBoard();
 	let occupiedCells = 0;
 
-	for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
-		for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
-			if (board[rowIndex][colIndex].shipName !== null) {
+	for (const row of board) {
+		for (const cell of row) {
+			if (cell.shipName !== null) {
 				occupiedCells++;
 			}
 		}
@@ -45,13 +50,13 @@ test('createRandomBoard places each ship with the correct length', () => {
 		destroyer: 0
 	};
 
-	for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
-		for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
-			if (
-				board[rowIndex][colIndex].shipName !== null &&
-				board[rowIndex][colIndex].shipName in shipCounts
-			) {
-				shipCounts[board[rowIndex][colIndex].shipName]++;
+	for (const row of board) {
+		for (const cell of row) {
+			const shipName = cell.shipName;
+
+			if (shipName !== null && Object.hasOwn(shipCounts, shipName)) {
+				const key = shipName as keyof typeof shipCounts;
+				shipCounts[key]++;
 			}
 		}
 	}
@@ -67,37 +72,37 @@ test('createRandomBoard places each ship with the correct length', () => {
 test('createRandomBoard initializes ships continuously in either horizontal or vertical direction', () => {
 	const board = createRandomBoard();
 	const shipPositions = {
-		carrier: [],
-		battleship: [],
-		cruiser: [],
-		submarine: [],
-		destroyer: []
+		carrier: [] as Position[],
+		battleship: [] as Position[],
+		cruiser: [] as Position[],
+		submarine: [] as Position[],
+		destroyer: [] as Position[]
 	};
 
-	for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
-		for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
-			if (
-				board[rowIndex][colIndex].shipName !== null &&
-				board[rowIndex][colIndex].shipName in shipPositions
-			) {
-				shipPositions[board[rowIndex][colIndex].shipName].push({
+	for (const [rowIndex, row] of board.entries()) {
+		for (const [colIndex, cell] of row.entries()) {
+			const shipName = cell.shipName;
+
+			if (shipName !== null && Object.hasOwn(shipPositions, shipName)) {
+				const key = shipName as keyof typeof shipPositions;
+
+				shipPositions[key].push({
 					x: colIndex,
 					y: rowIndex
 				});
 			}
 		}
 	}
-	for (const shipName in shipPositions) {
-		const positions = shipPositions[shipName];
+	for (const positions of Object.values(shipPositions)) {
 		assert.ok(positions.length >= 2);
 
 		// Identify the direction of each ship
-		const horizontal = positions[0].y === positions[1].y;
-		const vertical = positions[0].x === positions[1].x;
+		const horizontal = positions[0]!.y === positions[1]!.y;
+		const vertical = positions[0]!.x === positions[1]!.x;
 
 		for (let i = 1; i < positions.length; i++) {
-			const previous = positions[i - 1];
-			const current = positions[i];
+			const previous = positions[i - 1]!;
+			const current = positions[i]!;
 			if (horizontal) {
 				// Then this is horizontal
 				assert.equal(current.y, previous.y);

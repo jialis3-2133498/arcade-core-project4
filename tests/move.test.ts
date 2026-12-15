@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hasMoves, move } from '../dist/index.js';
-import { canMove } from '../dist/index.js';
-import { spawn } from '../dist/index.js';
+import { hasMoves, move } from '../src/index.js';
+import { canMove } from '../src/index.js';
+import { spawn } from '../src/index.js';
+import type { Direction } from '../src/index.js';
 
 test('Move left merges equal tiles', () => {
 	const board = [
@@ -137,7 +138,7 @@ test('Moving an empty board does not change it', () => {
 		[0, 0, 0, 0],
 		[0, 0, 0, 0]
 	];
-	const directions = ['left', 'right', 'up', 'down'];
+	const directions: Direction[] = ['left', 'right', 'up', 'down'];
 
 	for (const direction of directions) {
 		const actual = move(board, direction);
@@ -152,6 +153,8 @@ test('Move throws an error for an invalid direction', () => {
 		[0, 0, 0, 0],
 		[0, 0, 0, 0]
 	];
+
+	// @ts-expect-error: Intentionally testing an invalid direction
 	assert.throws(() => move(board, 'diagonal'), RangeError);
 });
 
@@ -199,7 +202,7 @@ test('canMove returns false when a full board has no mergeable tiles', () => {
 		[4, 2, 4, 2]
 	];
 	const expected = false;
-	const directions = ['left', 'right', 'up', 'down'];
+	const directions: Direction[] = ['left', 'right', 'up', 'down'];
 	for (const direction of directions) {
 		const actual = canMove(board, direction);
 		assert.strictEqual(actual, expected);
